@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-sans: var(--font-inter);
+    --font-heading: var(--font-montserrat);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-brand-dark: var(--brand-dark);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: 0.75rem;
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    /* Palette ART KELLY (REGLES_DESIGN.md, section 2) */
+    --background: #FFFFFF;
+    --foreground: #0B1530;
+    --card: #FFFFFF;
+    --card-foreground: #0B1530;
+    --popover: #FFFFFF;
+    --popover-foreground: #0B1530;
+    --primary: #113596;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F76706;
+    --secondary-foreground: #0B1530;
+    --muted: #F4F6FB;
+    --muted-foreground: #5B6477;
+    --accent: #F4F6FB;
+    --accent-foreground: #0B1530;
+    --destructive: #C62828;
+    --success: #1B7F3B;
+    --warning: #8A5A00;
+    --brand-dark: #0B1530;
+    --border: color-mix(in srgb, #113596 15%, transparent);
+    --input: #5B6477;
+    --ring: #113596;
+    --radius: 0.5rem;
+}
+
+@layer base {
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground font-sans;
+        font-size: 1rem;
+        line-height: 1.6;
+        font-weight: 400;
+    }
+
+    h1, h2, h3 {
+        font-family: var(--font-heading);
+        line-height: 1.2;
+    }
+
+    h1 { font-size: 2rem; font-weight: 700; }
+    h2 { font-size: 1.625rem; font-weight: 700; }
+    h3 { font-size: 1.25rem; font-weight: 600; }
+
+    @media (min-width: 768px) {
+        h1 { font-size: 3rem; }
+        h2 { font-size: 2.25rem; }
+        h3 { font-size: 1.5rem; }
+    }
+
+    p {
+        max-width: 70ch;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
