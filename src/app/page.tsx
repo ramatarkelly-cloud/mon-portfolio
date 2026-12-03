@@ -1,11 +1,11 @@
 
 import { Navbar } from "@/components/public/navbar";
 import { Hero } from "@/components/public/hero";
-import { IdentitesVisuelles } from "@/components/public/identites-visuelles";
 import { About } from "@/components/public/about";
 import { Skills } from "@/components/public/skills";
 import { Projects } from "@/components/public/projects";
 import { Experiences } from "@/components/public/experiences";
+import { IdentitesVisuelles } from "@/components/public/identites-visuelles";
 import { Education } from "@/components/public/education";
 import { Certifications } from "@/components/public/certifications";
 import { Contact } from "@/components/public/contact";
@@ -30,11 +30,11 @@ export default async function Home() {
           cv_url={profil.cv_url}
         />
 
-        <IdentitesVisuelles />
         <About />
         <Skills />
-        <Projects />
         <Experiences />
+        <Projects />
+        <IdentitesVisuelles />
         <Education />
         <Certifications />
         <Contact />

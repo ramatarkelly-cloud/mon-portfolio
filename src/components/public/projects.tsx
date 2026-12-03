@@ -4,23 +4,23 @@ import Image from "next/image";
 const realisations = [
   {
     image: "/realisations/affiche-1p.png",
-    alt: "Création graphique événementielle",
+    alt: "Visuel événementiel pour un anniversaire",
   },
   {
     image: "/realisations/affiche-2p.png",
-    alt: "Création graphique publicitaire",
+    alt: "Campagne promotionnelle pour la restauration rapide",
   },
   {
     image: "/realisations/affiche-3p.png",
-    alt: "Création graphique publicitaire",
+    alt: "Campagne publicitaire pour une boisson",
   },
   {
     image: "/realisations/mockup-brochure.jpg",
-    alt: "Création de brochure",
+    alt: "Brochure de présentation Les Jardins Verts",
   },
   {
     image: "/realisations/rollup-banner.jpg",
-    alt: "Création de roll-up",
+    alt: "Support publicitaire roll-up",
   },
 ];
 
@@ -28,19 +28,38 @@ export function Projects() {
   return (
     <section id="projets" className="bg-[#F4F6FB] px-6 py-20">
       <div className="mx-auto max-w-6xl">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {realisations.map((item) => (
+        <div className="mb-12 text-center">
+          <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#F76706]">
+            Portfolio créatif
+          </p>
+
+          <h2 className="text-3xl font-bold text-[#0B1530] md:text-4xl">
+            Réalisations
+          </h2>
+
+          <p className="mx-auto mt-4 max-w-2xl text-[#5B6477]">
+            Une sélection de créations graphiques et de supports de
+            communication réalisés avec différents outils numériques.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-6">
+          {realisations.map((item, index) => (
             <div
               key={item.image}
-              className="group relative aspect-[4/3] overflow-hidden rounded-2xl bg-white shadow-sm"
+              className={`group relative overflow-hidden rounded-2xl bg-white p-3 shadow-sm transition-shadow duration-300 hover:shadow-lg ${
+                index < 3 ? "lg:col-span-2" : "lg:col-span-3"
+              }`}
             >
-              <Image
-                src={item.image}
-                alt={item.alt}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-contain p-3 transition-transform duration-300 group-hover:scale-105"
-              />
+              <div className="relative aspect-[4/3] w-full">
+                <Image
+                  src={item.image}
+                  alt={item.alt}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+                />
+              </div>
             </div>
           ))}
         </div>
