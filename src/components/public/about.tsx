@@ -1,58 +1,80 @@
 
+import { Target, Lightbulb, TrendingUp } from "lucide-react";
+
+const valeurs = [
+  {
+    icon: Target,
+    titre: "Stratégie",
+    description:
+      "Comprendre les besoins et définir les bonnes orientations.",
+  },
+  {
+    icon: Lightbulb,
+    titre: "Créativité",
+    description:
+      "Imaginer des idées et concevoir des solutions adaptées.",
+  },
+  {
+    icon: TrendingUp,
+    titre: "Développement",
+    description:
+      "Transformer les idées en actions et projets concrets.",
+  },
+];
+
 export function About() {
   return (
-    <section id="apropos" className="bg-muted/40 px-4 py-20 md:px-8 md:py-28">
+    <section
+      id="apropos"
+      className="bg-muted/40 px-4 py-16 md:px-8 md:py-24"
+    >
       <div className="mx-auto max-w-[1200px]">
-        <p className="mb-3 font-semibold uppercase tracking-[0.2em] text-secondary">
-          À propos
-        </p>
 
-        <h2 className="max-w-2xl font-heading text-3xl font-bold text-primary md:text-4xl">
-          J'aime imaginer, construire et donner vie aux idées.
-        </h2>
+        {/* Introduction */}
+        <div className="max-w-3xl">
+          <p className="mb-4 font-semibold uppercase tracking-[0.2em] text-secondary">
+            À propos
+          </p>
 
-        <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-16">
-          <div>
-            <p className="text-lg leading-relaxed text-foreground">
-              Mon parcours m'a permis de développer une vision à la fois
-              commerciale et stratégique des entreprises : comprendre leurs
-              besoins, valoriser leurs offres, communiquer efficacement et
-              contribuer à leur développement.
-            </p>
+          <h2 className="font-heading text-3xl font-bold leading-tight text-primary md:text-4xl">
+            J'aime imaginer, construire et donner vie aux idées.
+          </h2>
 
-            <p className="mt-5 leading-relaxed text-muted-foreground">
-              Aujourd'hui, je mets cette expérience au service de projets qui
-              associent marketing, communication et numérique. De la réflexion
-              stratégique à la création de supports visuels, en passant par la
-              conception de contenus et la gestion de projets digitaux, j'aime
-              explorer les possibilités et concrétiser les idées.
-            </p>
-          </div>
-
-          <div className="flex flex-col justify-center gap-6">
-            <div className="border-l-4 border-secondary pl-5">
-              <h3 className="font-heading text-lg font-semibold text-primary">
-                Ma démarche
-              </h3>
-              <p className="mt-2 leading-relaxed text-muted-foreground">
-                Comprendre les enjeux, explorer les possibilités et transformer
-                les idées en réalisations concrètes.
-              </p>
-            </div>
-
-            <div className="border-l-4 border-primary pl-5">
-              <h3 className="font-heading text-lg font-semibold text-primary">
-                ART KELLY, mon univers professionnel
-              </h3>
-              <p className="mt-2 leading-relaxed text-muted-foreground">
-                Mon espace d'expression professionnelle, où je rassemble mes
-                créations, mes expérimentations et les projets qui illustrent
-                mon évolution. Il continuera à grandir avec mes nouvelles
-                réalisations.
-              </p>
-            </div>
-          </div>
+          <p className="mt-7 text-base leading-8 text-foreground md:text-lg">
+            Mon parcours m'a permis de développer une vision commerciale
+            et stratégique des entreprises.
+            Aujourd'hui, je mets cette expérience au service de projets
+            qui associent marketing, communication et numérique,
+            de la réflexion à la réalisation.
+          </p>
         </div>
+
+        {/* Les trois piliers */}
+        <div className="mt-12 grid grid-cols-1 gap-5 md:mt-16 md:grid-cols-3">
+          {valeurs.map((valeur) => {
+            const Icon = valeur.icon;
+
+            return (
+              <div
+                key={valeur.titre}
+                className="rounded-2xl border border-border bg-background p-7 transition-shadow hover:shadow-md"
+              >
+                <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
+                  <Icon className="h-6 w-6 text-primary" />
+                </div>
+
+                <h3 className="font-heading text-xl font-semibold text-primary">
+                  {valeur.titre}
+                </h3>
+
+                <p className="mt-3 leading-7 text-muted-foreground">
+                  {valeur.description}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
       </div>
     </section>
   );

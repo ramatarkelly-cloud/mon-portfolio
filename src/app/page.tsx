@@ -1,6 +1,7 @@
 
 import { Navbar } from "@/components/public/navbar";
 import { Hero } from "@/components/public/hero";
+import { IdentitesVisuelles } from "@/components/public/identites-visuelles";
 import { About } from "@/components/public/about";
 import { Skills } from "@/components/public/skills";
 import { Projects } from "@/components/public/projects";
@@ -29,6 +30,7 @@ export default async function Home() {
           cv_url={profil.cv_url}
         />
 
+        <IdentitesVisuelles />
         <About />
         <Skills />
         <Projects />
