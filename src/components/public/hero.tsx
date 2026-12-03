@@ -1,47 +1,93 @@
-export function Hero() {
-    return (
-      <section
-        id="accueil"
-        className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 py-16 md:grid-cols-2 md:px-8 md:py-24"
-      >
-        <div>
-          <p className="mb-4 text-base font-medium text-muted-foreground">
-            ART KELLY
-          </p>
-          <h1>Ramata Kelly</h1>
-          <p className="mt-4 font-heading text-xl font-semibold text-primary">
-            Référente digitale · Branding et direction artistique
-          </p>
-          <div className="my-6 h-2 w-16 rounded-full bg-secondary" aria-hidden="true" />
-          <p className="max-w-[70ch] text-base text-foreground">
-            Je conçois des identités visuelles et des communications qui donnent
-            de la force aux marques.
-          </p>
-  
-          <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-            <a
-              href="#projets"
-              className="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 font-medium text-primary-foreground transition-opacity hover:opacity-90 active:scale-[0.98]"
-            >
-              Voir mes projets
-            </a>
-            <a
-              href="#contact"
-              className="inline-flex h-12 items-center justify-center rounded-lg border-2 border-primary px-6 font-medium text-primary transition-colors hover:bg-muted active:scale-[0.98]"
-            >
-              Me contacter
-            </a>
-          </div>
-        </div>
-  
+
+import Image from "next/image";
+
+type HeroProps = {
+  nom: string;
+  titre: string;
+  accroche: string;
+  photo_url: string | null;
+  cv_url: string | null;
+};
+
+export function Hero({
+  nom,
+  titre,
+  accroche,
+  photo_url,
+  cv_url,
+}: HeroProps) {
+  return (
+    <section
+      id="accueil"
+      className="mx-auto grid max-w-[1200px] items-center gap-12 px-4 py-16 md:grid-cols-2 md:px-8 md:py-24"
+    >
+      <div>
+        <p className="mb-4 text-base font-medium text-[#5B6477]">
+          ART KELLY
+        </p>
+
+        <h1 className="font-[Montserrat] text-4xl font-bold text-[#113596] md:text-5xl">
+          {nom}
+        </h1>
+
+        <p className="mt-4 font-[Montserrat] text-xl font-semibold text-[#113596]">
+          {titre}
+        </p>
+
         <div
-          role="img"
-          aria-label="Emplacement de la photo de Ramata Kelly"
-          className="mx-auto flex aspect-[4/5] w-full max-w-sm items-center justify-center rounded-xl bg-muted"
-        >
-          <span className="font-heading text-5xl font-bold text-primary">RK</span>
+          className="my-6 h-2 w-16 rounded-full bg-[#F76706]"
+          aria-hidden="true"
+        />
+
+        <p className="max-w-[70ch] text-base leading-8 text-[#0B1530]">
+          {accroche}
+        </p>
+
+        <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap">
+          <a
+            href="#projets"
+            className="inline-flex h-12 items-center justify-center rounded-lg bg-[#113596] px-6 font-medium text-white transition-colors hover:bg-[#0B2875]"
+          >
+            Voir mes projets
+          </a>
+
+          {cv_url && (
+            <a
+              href={cv_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-12 items-center justify-center rounded-lg bg-[#F76706] px-6 font-medium text-white transition-colors hover:bg-[#D95400]"
+            >
+              Télécharger mon CV
+            </a>
+          )}
+
+          <a
+            href="#contact"
+            className="inline-flex h-12 items-center justify-center rounded-lg border-2 border-[#113596] px-6 font-medium text-[#113596] transition-colors hover:bg-[#F4F6FB]"
+          >
+            Me contacter
+          </a>
         </div>
-      </section>
-    );
-  }
-  
+      </div>
+
+      <div className="mx-auto flex aspect-[4/5] w-full max-w-sm items-center justify-center overflow-hidden rounded-xl bg-[#F4F6FB]">
+        {photo_url ? (
+          <Image
+            src={photo_url}
+            alt={`Portrait de ${nom}`}
+            width={600}
+            height={750}
+            unoptimized
+            className="h-full w-full object-cover"
+            priority
+          />
+        ) : (
+          <span className="font-[Montserrat] text-5xl font-bold text-[#113596]">
+            RK
+          </span>
+        )}
+      </div>
+    </section>
+  );
+}

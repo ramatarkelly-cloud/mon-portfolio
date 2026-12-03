@@ -1,30 +1,34 @@
+
 import type { Metadata } from "next";
 import { Inter, Montserrat } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
-  subsets: ["latin"],
   variable: "--font-inter",
-  weight: ["400", "500"],
-  display: "swap",
+  subsets: ["latin"],
 });
 
 const montserrat = Montserrat({
-  subsets: ["latin"],
   variable: "--font-montserrat",
-  weight: ["600", "700"],
-  display: "swap",
+  subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
   title: "ART KELLY | Ramata Kelly",
-  description: "Portfolio de Ramata Kelly (ART KELLY).",
+  description:
+    "Référente digitale | Marketing, communication et développement commercial.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
-    <html lang="fr" className={`${inter.variable} ${montserrat.variable}`}>
-      <body>{children}</body>
+    <html lang="fr">
+      <body className={`${inter.variable} ${montserrat.variable}`}>
+        {children}
+      </body>
     </html>
   );
 }
