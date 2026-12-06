@@ -5,51 +5,80 @@ import Link from "next/link";
 export function Footer() {
   return (
     <footer className="bg-[#0B1530] text-white">
-      <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-8 md:flex-row md:items-center md:justify-between md:px-8">
+      <div className="mx-auto max-w-[1200px] px-6 py-10 md:px-8 md:py-12">
 
-        {/* Logo ART KELLY */}
-        <div className="flex flex-col gap-3">
-          <Link
-            href="/"
-            aria-label="ART KELLY - Accueil"
-            className="inline-flex w-fit rounded-lg bg-white px-3 py-2"
-          >
-            <Image
-              src="/logo-art-kelly.png"
-              alt="ART KELLY"
-              width={160}
-              height={60}
-              className="h-12 w-auto object-contain"
-            />
-          </Link>
+        {/* Partie principale */}
+        <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
 
-          <p className="text-sm text-white/80">
+          {/* Identité ART KELLY */}
+          <div className="flex max-w-md flex-col gap-4">
+            <Link
+              href="/"
+              aria-label="ART KELLY - Accueil"
+              className="inline-flex w-fit rounded-lg bg-white px-3 py-2"
+            >
+              <Image
+                src="/logo-art-kelly.png"
+                alt="ART KELLY"
+                width={120}
+                height={45}
+                className="h-9 w-auto object-contain"
+              />
+            </Link>
+
+            <div>
+              <h2 className="text-lg font-semibold tracking-wide">
+                ART KELLY
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-white/70">
+                Marketing, communication et développement commercial.
+              </p>
+            </div>
+          </div>
+
+          {/* Navigation */}
+          <nav aria-label="Navigation de pied de page">
+            <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-white/60">
+              Navigation
+            </p>
+
+            <ul className="flex flex-wrap gap-x-6 gap-y-3">
+              <li>
+                <Link
+                  href="#accueil"
+                  className="text-sm text-white/85 transition-colors hover:text-[#F76706]"
+                >
+                  Accueil
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  href="#contact"
+                  className="text-sm text-white/85 transition-colors hover:text-[#F76706]"
+                >
+                  Contact
+                </Link>
+              </li>
+
+              <li>
+                <Link
+                  href="#accueil"
+                  className="text-sm text-white/85 transition-colors hover:text-[#F76706]"
+                >
+                  Haut de page
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        {/* Séparation et copyright */}
+        <div className="mt-9 border-t border-white/15 pt-6">
+          <p className="text-center text-xs text-white/60 md:text-left md:text-sm">
             © 2026 Ramata Kelly (ART KELLY). Tous droits réservés.
           </p>
         </div>
-
-        {/* Navigation */}
-        <nav aria-label="Pied de page">
-          <ul className="flex gap-6">
-            <li>
-              <a
-                href="#accueil"
-                className="text-sm transition-colors hover:text-[#F76706] hover:underline"
-              >
-                Haut de page
-              </a>
-            </li>
-
-            <li>
-              <a
-                href="#contact"
-                className="text-sm transition-colors hover:text-[#F76706] hover:underline"
-              >
-                Contact
-              </a>
-            </li>
-          </ul>
-        </nav>
 
       </div>
     </footer>
