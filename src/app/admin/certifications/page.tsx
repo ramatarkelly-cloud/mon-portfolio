@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { creerClientServeur } from "@/lib/supabase-server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { BoutonSuppressionCertification } from "@/components/admin/bouton-suppression-certification";
 
 async function verifierAdmin() {
   const supabase = await creerClientServeur();
@@ -24,6 +25,22 @@ function valeur(formData: FormData, nom: string) {
 function nombre(formData: FormData, nom: string) {
   const resultat = Number.parseInt(valeur(formData, nom), 10);
   return Number.isNaN(resultat) ? 0 : resultat;
+}
+
+async function verifierFormation(
+  supabase: Awaited<ReturnType<typeof verifierAdmin>>,
+  experienceId: number
+) {
+  const { data, error } = await supabase
+    .from("experiences")
+    .select("id")
+    .eq("id", experienceId)
+    .eq("type", "formation")
+    .maybeSingle();
+
+  if (error || !data) {
+    redirect("/admin/certifications?erreur=formation-invalide");
+  }
 }
 
 async function televerserPDF(
@@ -71,14 +88,18 @@ export async function ajouterCertification(formData: FormData) {
 
   const nom = valeur(formData, "nom");
   const organisme = valeur(formData, "organisme");
+  const experienceId = nombre(formData, "experience_id");
 
-  if (!nom || !organisme) {
+  if (!nom || !organisme || experienceId <= 0) {
     redirect("/admin/certifications?erreur=champs-obligatoires");
   }
+
+  await verifierFormation(supabase, experienceId);
 
   const fichierUrl = await televerserPDF(supabase, formData);
 
   const { error } = await supabase.from("certifications").insert({
+    experience_id: experienceId,
     nom,
     organisme,
     description: valeur(formData, "description") || null,
@@ -90,7 +111,7 @@ export async function ajouterCertification(formData: FormData) {
   });
 
   if (error) {
-    console.error("Erreur ajout certification :", error.message);
+    console.error("Erreur ajout document :", error.message);
     redirect("/admin/certifications?erreur=enregistrement");
   }
 
@@ -104,16 +125,20 @@ export async function modifierCertification(formData: FormData) {
   const id = valeur(formData, "id");
   const nom = valeur(formData, "nom");
   const organisme = valeur(formData, "organisme");
+  const experienceId = nombre(formData, "experience_id");
 
-  if (!id || !nom || !organisme) {
+  if (!id || !nom || !organisme || experienceId <= 0) {
     redirect("/admin/certifications?erreur=champs-obligatoires");
   }
+
+  await verifierFormation(supabase, experienceId);
 
   const fichierUrl = await televerserPDF(supabase, formData);
 
   const { error } = await supabase
     .from("certifications")
     .update({
+      experience_id: experienceId,
       nom,
       organisme,
       description: valeur(formData, "description") || null,
@@ -127,7 +152,7 @@ export async function modifierCertification(formData: FormData) {
     .eq("id", id);
 
   if (error) {
-    console.error("Erreur modification certification :", error.message);
+    console.error("Erreur modification document :", error.message);
     redirect("/admin/certifications?erreur=modification");
   }
 
@@ -158,6 +183,7 @@ export async function supprimerCertification(formData: FormData) {
 
 type Certification = {
   id: string;
+  experience_id: number | null;
   nom: string;
   organisme: string;
   description: string | null;
@@ -166,6 +192,12 @@ type Certification = {
   lien_verification: string | null;
   visible: boolean;
   ordre: number;
+};
+
+type FormationOption = {
+  id: number;
+  poste: string;
+  organisation: string;
 };
 
 function Champ({
@@ -192,6 +224,35 @@ function Champ({
   );
 }
 
+function SelectionFormation({
+  formations,
+  defaultValue,
+}: {
+  formations: FormationOption[];
+  defaultValue?: number | null;
+}) {
+  return (
+    <label className="block space-y-1 md:col-span-2">
+      <span className="text-sm font-medium text-[#0B1530]">
+        Formation concernée *
+      </span>
+      <select
+        name="experience_id"
+        required
+        defaultValue={defaultValue?.toString() ?? ""}
+        className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#113596]"
+      >
+        <option value="">Choisir une formation</option>
+        {formations.map((formation) => (
+          <option key={formation.id} value={formation.id}>
+            {formation.poste} – {formation.organisation}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 function ChampPDF() {
   return (
     <label className="block space-y-1">
@@ -205,8 +266,7 @@ function ChampPDF() {
         className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
       />
       <span className="text-xs text-gray-500">
-        PDF uniquement, 5 Mo maximum. Si tu sélectionnes un nouveau fichier,
-        il remplacera le lien du document précédent.
+        PDF uniquement, 5 Mo maximum. Un nouveau fichier remplacera le lien du document précédent.
       </span>
     </label>
   );
@@ -223,11 +283,18 @@ export default async function CertificationsPage({
   const { data, error } = await supabase
     .from("certifications")
     .select(
-      "id, nom, organisme, description, date_obtention, fichier_url, lien_verification, visible, ordre"
+      "id, experience_id, nom, organisme, description, date_obtention, fichier_url, lien_verification, visible, ordre"
     )
     .order("ordre", { ascending: true });
 
+  const { data: formationsData, error: formationsError } = await supabase
+    .from("experiences")
+    .select("id, poste, organisation")
+    .eq("type", "formation")
+    .order("ordre", { ascending: true });
+
   const certifications = (data ?? []) as Certification[];
+  const formations = (formationsData ?? []) as FormationOption[];
 
   return (
     <main className="space-y-8 p-4 md:p-8">
@@ -236,10 +303,10 @@ export default async function CertificationsPage({
           Administration
         </p>
         <h1 className="mt-2 text-2xl font-bold text-[#0B1530]">
-          Certifications
+          Documents et attestations
         </h1>
         <p className="mt-2 text-sm text-gray-600">
-          Ajoute et gère tes certificats, attestations et formations validées.
+          Ajoute les attestations et certificats directement aux formations correspondantes.
         </p>
       </header>
 
@@ -253,24 +320,33 @@ export default async function CertificationsPage({
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {params.erreur === "upload-pdf"
             ? "Importation impossible. Vérifie que ton fichier est un PDF de 5 Mo maximum et que les autorisations Supabase sont correctes."
-            : "Une erreur est survenue. Vérifie les champs et réessaie."}
+            : params.erreur === "formation-invalide"
+              ? "La formation sélectionnée est introuvable. Choisis une formation existante."
+              : "Une erreur est survenue. Vérifie les champs et réessaie."}
+        </p>
+      )}
+
+      {formationsError && (
+        <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+          Impossible de charger les formations : {formationsError.message}
         </p>
       )}
 
       {error && (
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          Impossible de charger les certifications : {error.message}
+          Impossible de charger les documents : {error.message}
         </p>
       )}
 
       <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h2 className="mb-5 text-lg font-semibold text-[#0B1530]">
-          Ajouter une certification
+          Ajouter un document
         </h2>
 
         <form action={ajouterCertification} encType="multipart/form-data" className="grid gap-4 md:grid-cols-2">
-          <Champ label="Nom de la certification *" name="nom" />
-          <Champ label="Organisme de formation *" name="organisme" />
+          <SelectionFormation formations={formations} />
+          <Champ label="Nom du document *" name="nom" />
+          <Champ label="Organisme *" name="organisme" />
           <Champ label="Date d'obtention" name="date_obtention" type="date" />
           <Champ label="Ordre d'affichage" name="ordre" type="number" />
 
@@ -289,14 +365,15 @@ export default async function CertificationsPage({
 
           <label className="flex items-center gap-2 text-sm md:col-span-2">
             <input type="checkbox" name="visible" defaultChecked />
-            Afficher cette certification sur le portfolio public
+            Afficher le lien du document sur le portfolio public
           </label>
 
           <button
             type="submit"
-            className="rounded-lg bg-[#113596] px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 md:col-span-2"
+            disabled={formations.length === 0}
+            className="rounded-lg bg-[#113596] px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 md:col-span-2"
           >
-            Ajouter la certification
+            Ajouter le document
           </button>
         </form>
       </section>
@@ -304,16 +381,16 @@ export default async function CertificationsPage({
       <section className="space-y-4">
         <div>
           <h2 className="text-lg font-semibold text-[#0B1530]">
-            Certifications enregistrées
+            Documents enregistrés
           </h2>
           <p className="text-sm text-gray-500">
-            {certifications.length} certification(s)
+            {certifications.length} document(s)
           </p>
         </div>
 
         {certifications.length === 0 && !error && (
           <p className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
-            Aucune certification enregistrée pour le moment.
+            Aucun document enregistré pour le moment.
           </p>
         )}
 
@@ -338,7 +415,11 @@ export default async function CertificationsPage({
             <form action={modifierCertification} encType="multipart/form-data" className="grid gap-4 md:grid-cols-2">
               <input type="hidden" name="id" value={item.id} />
 
-              <Champ label="Nom de la certification *" name="nom" defaultValue={item.nom} />
+              <SelectionFormation
+                formations={formations}
+                defaultValue={item.experience_id}
+              />
+              <Champ label="Nom du document *" name="nom" defaultValue={item.nom} />
               <Champ label="Organisme *" name="organisme" defaultValue={item.organisme} />
               <Champ label="Date d'obtention" name="date_obtention" type="date" defaultValue={item.date_obtention ?? ""} />
               <Champ label="Ordre d'affichage" name="ordre" type="number" defaultValue={item.ordre} />
@@ -359,7 +440,7 @@ export default async function CertificationsPage({
 
               <label className="flex items-center gap-2 text-sm md:col-span-2">
                 <input type="checkbox" name="visible" defaultChecked={item.visible} />
-                Afficher sur le portfolio public
+                Afficher le lien du document sur le portfolio public
               </label>
 
               <button
@@ -383,12 +464,10 @@ export default async function CertificationsPage({
                 </a>
               )}
 
-              <form action={supprimerCertification}>
-                <input type="hidden" name="id" value={item.id} />
-                <button type="submit" className="text-sm font-medium text-red-600 underline">
-                  Supprimer
-                </button>
-              </form>
+              <BoutonSuppressionCertification
+                id={item.id}
+                action={supprimerCertification}
+              />
             </div>
           </article>
         ))}

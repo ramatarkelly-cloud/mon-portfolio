@@ -36,19 +36,47 @@ export default function AdminLoginPage() {
 
     setChargement(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password: motDePasse,
-    });
+    try {
+      const reponse = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          password: motDePasse,
+        }),
+      });
 
-    if (error) {
-      setErreur("Adresse e-mail ou mot de passe incorrect.");
+      const resultat = await reponse.json();
+
+      if (!reponse.ok) {
+        setErreur(resultat.error || "Connexion impossible.");
+        setChargement(false);
+        return;
+      }
+
+      if (!resultat.session) {
+        setErreur("Session de connexion introuvable.");
+        setChargement(false);
+        return;
+      }
+
+      const { error } = await supabase.auth.setSession({
+        access_token: resultat.session.access_token,
+        refresh_token: resultat.session.refresh_token,
+      });
+
+      if (error) {
+        setErreur("Impossible d'ouvrir la session.");
+        setChargement(false);
+        return;
+      }
+
+      router.replace("/admin");
+      router.refresh();
+    } catch {
+      setErreur("Impossible de contacter le serveur.");
       setChargement(false);
-      return;
     }
-
-    router.replace("/admin");
-    router.refresh();
   }
 
   async function motDePasseOublie() {
@@ -77,8 +105,7 @@ export default function AdminLoginPage() {
     setEnvoiRecuperation(false);
 
     if (error) {
-      console.error("Erreur Supabase récupération :", error);
-      setErreur(error.message);
+      setErreur("Impossible d'envoyer le lien de récupération.");
       return;
     }
 

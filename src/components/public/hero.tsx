@@ -5,6 +5,7 @@ type HeroProps = {
   nom: string;
   titre: string;
   accroche: string;
+  statut_professionnel: string | null;
   photo_url: string | null;
   cv_url: string | null;
 };
@@ -13,6 +14,7 @@ export function Hero({
   nom,
   titre,
   accroche,
+  statut_professionnel,
   photo_url,
   cv_url,
 }: HeroProps) {
@@ -25,6 +27,16 @@ export function Hero({
         <p className="mb-4 text-base font-medium text-[#5B6477]">
           ART KELLY
         </p>
+
+        {statut_professionnel && (
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#113596]/20 bg-[#F4F6FB] px-4 py-2 text-sm font-semibold text-[#113596]">
+            <span
+              className="h-2 w-2 rounded-full bg-[#F76706]"
+              aria-hidden="true"
+            />
+            {statut_professionnel}
+          </span>
+        )}
 
         <h1 className="font-[Montserrat] text-4xl font-bold text-[#113596] md:text-5xl">
           {nom}

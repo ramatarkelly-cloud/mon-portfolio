@@ -19,6 +19,8 @@ import {
   Award,
   Share2,
   LogOut,
+  BookOpen,
+  Settings,
 } from "lucide-react";
 
 import { deconnecterAdmin } from "@/app/admin/actions";
@@ -27,39 +29,61 @@ const rubriques = [
   {
     titre: "GÉNÉRAL",
     liens: [
-      { nom: "Vue d'ensemble", href: "/admin", icone: LayoutDashboard },
+      {
+        nom: "Vue d'ensemble",
+        href: "/ramatakelly",
+        icone: LayoutDashboard,
+      },
     ],
   },
   {
     titre: "CONTENU",
     liens: [
-      { nom: "Profil et À propos", href: "/admin/profil", icone: UserRound },
-      { nom: "Compétences", href: "/admin/competences", icone: FileText },
-      { nom: "Projets", href: "/admin/projets", icone: BriefcaseBusiness },
+      { nom: "Profil et À propos", href: "/ramatakelly/profil", icone: UserRound },
+      { nom: "Compétences", href: "/ramatakelly/competences", icone: FileText },
+      { nom: "Projets", href: "/ramatakelly/projets", icone: BriefcaseBusiness },
       {
         nom: "Expériences et formations",
-        href: "/admin/experiences",
+        href: "/ramatakelly/experiences",
         icone: GraduationCap,
       },
       {
         nom: "Certifications",
-        href: "/admin/certifications",
+        href: "/ramatakelly/certifications",
         icone: Award,
+      },
+      {
+        nom: "Cours & ressources",
+        href: "/ramatakelly/ressources",
+        icone: BookOpen,
       },
     ],
   },
   {
     titre: "COMMUNICATION",
     liens: [
-      { nom: "Réseaux sociaux", href: "/admin/reseaux", icone: Share2 },
-      { nom: "Messages reçus", href: "/admin/messages", icone: MessageSquare },
+      { nom: "Réseaux sociaux", href: "/ramatakelly/reseaux", icone: Share2 },
+      {
+        nom: "Messages reçus",
+        href: "/ramatakelly/messages",
+        icone: MessageSquare,
+      },
     ],
   },
   {
     titre: "PERSONNALISATION",
     liens: [
-      { nom: "Apparence", href: "/admin/apparence", icone: Palette },
-      { nom: "Référencement SEO", href: "/admin/seo", icone: Search },
+      { nom: "Apparence", href: "/ramatakelly/apparence", icone: Palette },
+      {
+        nom: "Référencement SEO",
+        href: "/ramatakelly/seo",
+        icone: Search,
+      },
+      {
+        nom: "Paramètres du compte",
+        href: "/ramatakelly/parametres",
+        icone: Settings,
+      },
     ],
   },
 ];
@@ -69,7 +93,7 @@ export function MenuAdmin() {
   const [menuOuvert, setMenuOuvert] = useState(false);
 
   function lienActif(href: string) {
-    if (href === "/admin") return chemin === "/admin";
+    if (href === "/ramatakelly") return chemin === "/ramatakelly";
     return chemin === href || chemin.startsWith(`${href}/`);
   }
 

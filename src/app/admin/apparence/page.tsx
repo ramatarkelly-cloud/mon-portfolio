@@ -1,13 +1,19 @@
 
-"use server";
-
 import { creerClientServeur } from "@/lib/supabase-server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
+const CLES_MAINTENANCE = [
+  "maintenance_active",
+  "maintenance_titre",
+  "maintenance_message",
+];
+
 async function verifierAdmin() {
   const supabase = await creerClientServeur();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user || user.id !== process.env.ADMIN_USER_ID) {
     redirect("/admin/login");
@@ -23,14 +29,98 @@ function valeur(formData: FormData, nom: string) {
 async function actualiser() {
   revalidatePath("/admin/apparence");
   revalidatePath("/");
+  revalidatePath("/maintenance");
+}
+
+async function enregistrerValeur(
+  supabase: Awaited<ReturnType<typeof creerClientServeur>>,
+  cle: string,
+  contenu: string,
+  description: string
+) {
+  const { data, error } = await supabase
+    .from("apparence")
+    .select("id")
+    .eq("cle", cle)
+    .order("id", { ascending: true })
+    .limit(1);
+
+  if (error) throw error;
+
+  const existant = data?.[0];
+
+  if (existant) {
+    const { error: erreurModification } = await supabase
+      .from("apparence")
+      .update({
+        valeur: contenu,
+        description,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", existant.id);
+
+    if (erreurModification) throw erreurModification;
+  } else {
+    const { error: erreurAjout } = await supabase
+      .from("apparence")
+      .insert({
+        cle,
+        valeur: contenu,
+        description,
+      });
+
+    if (erreurAjout) throw erreurAjout;
+  }
+}
+
+export async function enregistrerMaintenance(formData: FormData) {
+  "use server";
+
+  const supabase = await verifierAdmin();
+
+  const active = formData.get("maintenance_active") === "on";
+  const titre =
+    valeur(formData, "maintenance_titre") || "Site en maintenance";
+  const message =
+    valeur(formData, "maintenance_message") ||
+    "Notre portfolio est momentanément indisponible pour une mise à jour. Nous serons bientôt de retour.";
+
+  try {
+    await enregistrerValeur(
+      supabase,
+      "maintenance_active",
+      active ? "true" : "false",
+      "Activation ou désactivation du mode maintenance"
+    );
+
+    await enregistrerValeur(
+      supabase,
+      "maintenance_titre",
+      titre,
+      "Titre affiché sur la page de maintenance"
+    );
+
+    await enregistrerValeur(
+      supabase,
+      "maintenance_message",
+      message,
+      "Message affiché aux visiteurs pendant la maintenance"
+    );
+  } catch {
+    redirect("/admin/apparence?erreur=maintenance");
+  }
+
+  await actualiser();
+  redirect("/admin/apparence?succes=maintenance");
 }
 
 export async function ajouterParametre(formData: FormData) {
-  const supabase = await verifierAdmin();
+  "use server";
 
+  const supabase = await verifierAdmin();
   const cle = valeur(formData, "cle");
 
-  if (!cle) {
+  if (!cle || CLES_MAINTENANCE.includes(cle)) {
     redirect("/admin/apparence?erreur=champs-obligatoires");
   }
 
@@ -40,21 +130,20 @@ export async function ajouterParametre(formData: FormData) {
     description: valeur(formData, "description") || null,
   });
 
-  if (error) {
-    redirect("/admin/apparence?erreur=ajout");
-  }
+  if (error) redirect("/admin/apparence?erreur=ajout");
 
   await actualiser();
   redirect("/admin/apparence?succes=ajout");
 }
 
 export async function modifierParametre(formData: FormData) {
-  const supabase = await verifierAdmin();
+  "use server";
 
+  const supabase = await verifierAdmin();
   const id = valeur(formData, "id");
   const cle = valeur(formData, "cle");
 
-  if (!id || !cle) {
+  if (!id || !cle || CLES_MAINTENANCE.includes(cle)) {
     redirect("/admin/apparence?erreur=champs-obligatoires");
   }
 
@@ -68,30 +157,26 @@ export async function modifierParametre(formData: FormData) {
     })
     .eq("id", id);
 
-  if (error) {
-    redirect("/admin/apparence?erreur=modification");
-  }
+  if (error) redirect("/admin/apparence?erreur=modification");
 
   await actualiser();
   redirect("/admin/apparence?succes=modification");
 }
 
 export async function supprimerParametre(formData: FormData) {
+  "use server";
+
   const supabase = await verifierAdmin();
   const id = valeur(formData, "id");
 
-  if (!id) {
-    redirect("/admin/apparence?erreur=suppression");
-  }
+  if (!id) redirect("/admin/apparence?erreur=suppression");
 
   const { error } = await supabase
     .from("apparence")
     .delete()
     .eq("id", id);
 
-  if (error) {
-    redirect("/admin/apparence?erreur=suppression");
-  }
+  if (error) redirect("/admin/apparence?erreur=suppression");
 
   await actualiser();
   redirect("/admin/apparence?succes=suppression");
@@ -141,6 +226,18 @@ export default async function ApparencePage({
 
   const parametres = (data ?? []) as ParametreApparence[];
 
+  const maintenance = Object.fromEntries(
+    parametres
+      .filter((item) => CLES_MAINTENANCE.includes(item.cle))
+      .map((item) => [item.cle, item.valeur])
+  );
+
+  const autresParametres = parametres.filter(
+    (item) => !CLES_MAINTENANCE.includes(item.cle)
+  );
+
+  const maintenanceActive = maintenance.maintenance_active === "true";
+
   return (
     <main className="space-y-8 p-4 md:p-8">
       <header>
@@ -173,6 +270,71 @@ export default async function ApparencePage({
         </p>
       )}
 
+      <section className="space-y-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+        <div>
+          <h2 className="text-lg font-semibold text-[#0B1530]">
+            Mode maintenance
+          </h2>
+          <p className="mt-1 text-sm text-gray-500">
+            Désactive temporairement l'accès public au portfolio pendant une mise à jour.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span
+            className={`rounded-full px-3 py-1 text-sm font-semibold ${
+              maintenanceActive
+                ? "bg-orange-100 text-orange-700"
+                : "bg-green-100 text-green-700"
+            }`}
+          >
+            {maintenanceActive ? "Maintenance activée" : "Site accessible"}
+          </span>
+        </div>
+
+        <form action={enregistrerMaintenance} className="space-y-5">
+          <label className="flex items-center gap-3 rounded-lg border border-gray-200 p-4">
+            <input
+              type="checkbox"
+              name="maintenance_active"
+              defaultChecked={maintenanceActive}
+              className="h-5 w-5 accent-[#113596]"
+            />
+            <span className="text-sm font-medium text-[#0B1530]">
+              Activer le mode maintenance
+            </span>
+          </label>
+
+          <Champ
+            label="Titre affiché aux visiteurs"
+            name="maintenance_titre"
+            defaultValue={maintenance.maintenance_titre ?? "Site en maintenance"}
+          />
+
+          <label className="block space-y-1">
+            <span className="text-sm font-medium text-[#0B1530]">
+              Message affiché aux visiteurs
+            </span>
+            <textarea
+              name="maintenance_message"
+              rows={4}
+              defaultValue={
+                maintenance.maintenance_message ??
+                "Notre portfolio est momentanément indisponible pour une mise à jour. Nous serons bientôt de retour."
+              }
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#113596]"
+            />
+          </label>
+
+          <button
+            type="submit"
+            className="rounded-lg bg-[#113596] px-5 py-3 text-sm font-semibold text-white hover:bg-blue-800"
+          >
+            Enregistrer les paramètres de maintenance
+          </button>
+        </form>
+      </section>
+
       <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <h2 className="mb-5 text-lg font-semibold text-[#0B1530]">
           Ajouter un paramètre
@@ -200,17 +362,17 @@ export default async function ApparencePage({
             Paramètres enregistrés
           </h2>
           <p className="text-sm text-gray-500">
-            {parametres.length} paramètre(s)
+            {autresParametres.length} paramètre(s)
           </p>
         </div>
 
-        {parametres.length === 0 && !error && (
+        {autresParametres.length === 0 && !error && (
           <p className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">
             Aucun paramètre enregistré pour le moment.
           </p>
         )}
 
-        {parametres.map((item) => (
+        {autresParametres.map((item) => (
           <article
             key={item.id}
             className="space-y-4 rounded-xl border border-gray-200 bg-white p-5 shadow-sm"

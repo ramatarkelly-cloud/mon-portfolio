@@ -26,6 +26,7 @@ export default async function Home() {
           nom={profil.nom}
           titre={profil.titre}
           accroche={profil.accroche}
+          statut_professionnel={profil.statut_professionnel}
           photo_url={profil.photo_url}
           cv_url={profil.cv_url}
         />

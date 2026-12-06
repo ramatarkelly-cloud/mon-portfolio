@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import { creerClientServeur } from "@/lib/supabase-server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { BoutonSuppressionProjet } from "@/components/admin/bouton-suppression-projet";
 
 async function verifierAdmin() {
   const supabase = await creerClientServeur();
@@ -25,22 +26,28 @@ function outilsDepuisTexte(texte: string) {
   return texte.split(",").map((outil) => outil.trim()).filter(Boolean);
 }
 
-async function televerserImage(supabase: Awaited<ReturnType<typeof verifierAdmin>>, formData: FormData) {
+async function televerserImage(
+  supabase: Awaited<ReturnType<typeof verifierAdmin>>,
+  formData: FormData
+) {
   const fichier = formData.get("image");
 
   if (!(fichier instanceof File) || fichier.size === 0) {
     return null;
   }
 
-  if (!fichier.type.startsWith("image/")) {
+  const formatsAutorises = ["image/jpeg", "image/png", "image/webp"];
+
+  if (!formatsAutorises.includes(fichier.type) || fichier.size > 2 * 1024 * 1024) {
     redirect("/admin/projets?erreur=upload-image");
   }
 
-  if (fichier.size > 2 * 1024 * 1024) {
-    redirect("/admin/projets?erreur=upload-image");
-  }
+  const extension = fichier.type === "image/png"
+    ? "png"
+    : fichier.type === "image/webp"
+      ? "webp"
+      : "jpg";
 
-  const extension = fichier.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g, "") || "jpg";
   const chemin = `projets/${randomUUID()}.${extension}`;
 
   const { error } = await supabase.storage
@@ -92,7 +99,6 @@ export async function ajouterProjet(formData: FormData) {
   }
 
   const imageUrl = await televerserImage(supabase, formData);
-
   if (imageUrl) donnees.image_url = imageUrl;
 
   const { error } = await supabase.from("projets").insert(donnees);
@@ -117,7 +123,11 @@ export async function modifierProjet(formData: FormData) {
 
   const imageUrl = await televerserImage(supabase, formData);
 
-  if (imageUrl) donnees.image_url = imageUrl;
+  if (imageUrl) {
+    donnees.image_url = imageUrl;
+  } else if (!donnees.image_url) {
+    donnees.image_url = null;
+  }
 
   const { error } = await supabase
     .from("projets")
@@ -147,6 +157,7 @@ export async function supprimerProjet(formData: FormData) {
     .eq("id", id);
 
   if (error) {
+    console.error("Erreur suppression projet :", error.message);
     redirect("/admin/projets?erreur=suppression");
   }
 
@@ -204,11 +215,11 @@ function ChampImage() {
       <input
         type="file"
         name="image"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp"
         className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
       />
       <span className="text-xs text-gray-500">
-        Formats image acceptés. Taille maximale : 2 Mo.
+        Formats acceptés : JPG, PNG et WebP. Taille maximale : 2 Mo.
       </span>
     </label>
   );
@@ -286,14 +297,14 @@ export default async function ProjetsPage({
       {params.erreur && (
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
           {params.erreur === "upload-image"
-            ? "Importation impossible. Vérifie le format et la taille de ton image (2 Mo maximum), ainsi que les autorisations."
+            ? "Importation impossible. Formats acceptés : JPG, PNG et WebP. Taille maximale : 2 Mo."
             : "Une erreur est survenue. Vérifie les champs et réessaie."}
         </p>
       )}
 
       {error && (
         <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-          Impossible de charger les projets : {error.message}
+          Impossible de charger les projets. Réessaie plus tard.
         </p>
       )}
 
@@ -333,9 +344,7 @@ export default async function ProjetsPage({
           <h2 className="text-lg font-semibold text-[#0B1530]">
             Projets enregistrés
           </h2>
-          <p className="text-sm text-gray-500">
-            {projets.length} projet(s)
-          </p>
+          <p className="text-sm text-gray-500">{projets.length} projet(s)</p>
         </div>
 
         {projets.length === 0 && !error && (
@@ -401,15 +410,10 @@ export default async function ProjetsPage({
                 </a>
               )}
 
-              <form action={supprimerProjet}>
-                <input type="hidden" name="id" value={item.id} />
-                <button
-                  type="submit"
-                  className="text-sm font-medium text-red-600 underline"
-                >
-                  Supprimer
-                </button>
-              </form>
+              <BoutonSuppressionProjet
+                id={item.id}
+                action={supprimerProjet}
+              />
             </div>
           </article>
         ))}
